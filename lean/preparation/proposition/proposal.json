@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n\\ge4$ be an integer and $X=\\{1,\\ldots,n\\}$. An ensemble of qubit states consists of priors $q_x\\ge0$ with $\\sum_{x\\in X}q_x=1$ and density matrices $\\rho_x\\in M_2(\\mathbb C)$ satisfying $\\rho_x\\succeq0$ and $\\operatorname{tr}(\\rho_x)=1$.",
+      "id": "qubit-ensemble",
+      "lean_fragment": "abbrev AdaptiveQueryTarget.Q2 := Matrix (Fin 2) (Fin 2) ℂ\n\n/-- Nonnegative normalized priors and qubit density matrices. -/\ndef AdaptiveQueryTarget.IsEnsemble {n : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2) : Prop :=\n  (∀ x, 0 ≤ q x) ∧ ∑ x, q x = 1 ∧\n    ∀ x, (ρ x).PosSemidef ∧ trace (ρ x) = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a binary query choose a partition $X=X_0\\sqcup X_1$. In the pre-measurement scenario one is told the cell $X_\\ell$ of the true symbol before choosing the measurement. For each cell choose effects $A_{\\ell,x}\\succeq0$ for $x\\in X_\\ell$, with $\\sum_{x\\in X_\\ell}A_{\\ell,x}=I_2$ whenever the cell is nonempty. An empty cell contributes zero. Define the optimal success probability",
+      "id": "pre-measurement-strategies",
+      "lean_fragment": "def AdaptiveQueryTarget.cell {n : ℕ} (X : Finset (Fin n)) (ℓ : Fin 2) : Finset (Fin n) :=\n  if ℓ = 0 then X else Xᶜ\n\n/-- Each nonempty cell has its own normalized POVM; an empty cell contributes nothing. -/\ndef AdaptiveQueryTarget.IsPreStrategy {n : ℕ} (X : Finset (Fin n)) (M : Fin 2 → Fin n → AdaptiveQueryTarget.Q2) : Prop :=\n  ∀ ℓ, (∀ x ∈ AdaptiveQueryTarget.cell X ℓ, (M ℓ x).PosSemidef) ∧\n    ((AdaptiveQueryTarget.cell X ℓ).Nonempty → ∑ x ∈ AdaptiveQueryTarget.cell X ℓ, M ℓ x = 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nP_{\\mathrm{pre}}(q,\\rho)=\\sup_{X_0,X_1,A}\\sum_{\\ell=0}^1\\sum_{x\\in X_\\ell}q_x\\operatorname{Re}\\operatorname{tr}(\\rho_x A_{\\ell,x}).\n$$",
+      "id": "pre-measurement-value",
+      "lean_fragment": "noncomputable def AdaptiveQueryTarget.preValue {n : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2)\n    (X : Finset (Fin n)) (M : Fin 2 → Fin n → AdaptiveQueryTarget.Q2) : ℝ :=\n  ∑ ℓ, ∑ x ∈ AdaptiveQueryTarget.cell X ℓ, q x * (trace (ρ x * M ℓ x)).re\n\n/-- The supremum over all binary partitions and their cell measurements. -/\nnoncomputable def AdaptiveQueryTarget.Ppre {n : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2) : ℝ :=\n  sSup {v | ∃ X M, AdaptiveQueryTarget.IsPreStrategy X M ∧ v = AdaptiveQueryTarget.preValue q ρ X M}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In an adaptive post-measurement strategy, first perform an arbitrary finite POVM $(M_z)_{z=1}^m$ with $M_z\\succeq0$ and $\\sum_z M_z=I_2$. For each outcome $z$ choose a binary partition $X=X_{z,0}\\sqcup X_{z,1}$ and a guess $f(z,\\ell)\\in X_{z,\\ell}$ for each reply $\\ell\\in\\{0,1\\}$. Its success probability is",
+      "id": "adaptive-strategies",
+      "lean_fragment": "def AdaptiveQueryTarget.IsAdaptiveStrategy {n m : ℕ} (M : Fin m → AdaptiveQueryTarget.Q2)\n    (P : Fin m → Finset (Fin n)) (f : Fin m → Fin 2 → Fin n) : Prop :=\n  AdaptiveQueryTarget.IsPOVM M ∧ ∀ z ℓ, f z ℓ ∈ AdaptiveQueryTarget.cell (P z) ℓ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nV_{\\mathrm{adap}}(q,\\rho;M,f)=\\sum_{z=1}^m\\sum_{\\ell=0}^1q_{f(z,\\ell)}\\operatorname{Re}\\operatorname{tr}\\bigl(\\rho_{f(z,\\ell)}M_z\\bigr).\n$$\nWrite $P_{\\mathrm{post}}^{\\mathrm{adap}}$ for the optimum over these strategies. The traces of products of positive semidefinite matrices are real, so the real parts agree with the probabilities in the paper.",
+      "id": "adaptive-success-value",
+      "lean_fragment": "noncomputable def AdaptiveQueryTarget.adaptiveValue {n m : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2)\n    (M : Fin m → AdaptiveQueryTarget.Q2) (f : Fin m → Fin 2 → Fin n) : ℝ :=\n  ∑ z, ∑ ℓ, q (f z ℓ) * (trace (ρ (f z ℓ) * M z)).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $n\\ge4$ and every ensemble $(q,\\rho)$ as above, does\n$$\nP_{\\mathrm{post}}^{\\mathrm{adap}}(q,\\rho)\\le P_{\\mathrm{pre}}(q,\\rho)\n$$\nhold? Equivalently, for every finite adaptive post-measurement strategy $(M,(X_{z,\\ell}),f)$, must its success probability satisfy\n$$\nV_{\\mathrm{adap}}(q,\\rho;M,f)\\le P_{\\mathrm{pre}}(q,\\rho)?\n$$\nThe quantifier allows general prior distributions and mixed or pure qubit states. The question in the paper about the existence of an advantage for an ensemble of four qubit states is included as the $n=4$ case.",
+      "id": "universal-comparison",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 4 ≤ n → ∀ (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2), AdaptiveQueryTarget.IsEnsemble q ρ →\n    ∀ (m : ℕ) (M : Fin m → AdaptiveQueryTarget.Q2) (P : Fin m → Finset (Fin n))\n      (f : Fin m → Fin 2 → Fin n), AdaptiveQueryTarget.IsAdaptiveStrategy M P f →\n        AdaptiveQueryTarget.adaptiveValue q ρ M f ≤ AdaptiveQueryTarget.Ppre q ρ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-465d4ae0501c2d4521b38461ad27c0a0baa70a44",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the universal comparison in the paper’s minimum-error, one-bit protocol. It compares every feasible finite adaptive strategy with the optimal success probability for a query before measurement and supports checking a strict counterexample.",
+      "credit": "Hanwool Lee and Teiko Heinosaari posed the questions in the Discussion of arXiv:2608.01167v1 on 2 August 2026. TrureTuring supplied the separate formal disproof at revision 1161e97e2525bf5f234321685d4420c8c52f30a4 using a four-state ensemble with nonuniform priors.",
+      "motivation": "Lee and Heinosaari found a strict adaptive advantage for trine qubit states and tested two symmetric four-state examples with a strict disadvantage. The Discussion asks whether four states can exhibit an advantage and suggests a universal comparison for ensembles of at least four qubit states.",
+      "statement": "For every $n\\ge4$ and every ensemble $(q,\\rho)$ as above, does\n$$\nP_{\\mathrm{post}}^{\\mathrm{adap}}(q,\\rho)\\le P_{\\mathrm{pre}}(q,\\rho)\n$$\nhold? Equivalently, for every finite adaptive post-measurement strategy $(M,(X_{z,\\ell}),f)$, must its success probability satisfy\n$$\nV_{\\mathrm{adap}}(q,\\rho;M,f)\\le P_{\\mathrm{pre}}(q,\\rho)?\n$$\nThe quantifier allows general prior distributions and mixed or pure qubit states. The question in the paper about the existence of an advantage for an ensemble of four qubit states is included as the $n=4$ case.",
+      "title": "Lee–Heinosaari’s adaptive-query advantage question for ensembles of four or more qubit states"
+    },
+    "zh": {
+      "contribution": "冻结命题形式化最小错误判别的一比特查询模型，比较每个可行的有限结果自适应方案与测量前查询的最优成功概率。引用的否证给出严格反例。",
+      "credit": "Hanwool Lee 与 Teiko Heinosaari 在 2026 年 8 月 2 日的 arXiv:2608.01167v1 第 6 页提出问题。TrureTuring 在固定提交 1161e97e2525bf5f234321685d4420c8c52f30a4 给出独立形式化否证，使用具有非均匀先验的四态系综。",
+      "motivation": "Lee 与 Heinosaari 对三态系综给出自适应查询具有严格优势的例子，并考察了两组出现严格劣势的对称四态例子。论文讨论部分询问四态系综能否有此优势，并提出对至少四个量子比特态的系综作全称比较。",
+      "statement": "对每个 $n\\ge4$ 和上述任意量子比特态系综 $(q,\\rho)$，是否总满足下式？\n$$\nP_{\\mathrm{post}}^{\\mathrm{adap}}(q,\\rho)\\le P_{\\mathrm{pre}}(q,\\rho)\n$$\n等价地，对每个有限结果的自适应测量后查询方案 $(M,(X_{z,\\ell}),f)$，是否必满足下式？\n$$\nV_{\\mathrm{adap}}(q,\\rho;M,f)\\le P_{\\mathrm{pre}}(q,\\rho)\n$$\n量词允许一般先验分布以及纯态或混合态。原文关于四个量子比特态组成的系综能否出现自适应优势的提问对应于 $n=4$ 的情形。",
+      "title": "Lee–Heinosaari 关于至少四个量子比特态的系综是否存在自适应查询优势的问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-071956-90F5-LeeHeinosaariAdaptiveQueryQubitEnsembles",
+  "review_scope": {
+    "boundary_cases": "The comparison includes n = 4 and allows zero priors and pure states. An empty pre-query cell contributes zero and needs no POVM, whereas either adaptive reply needs a valid guess at each outcome. An empty outcome set cannot normalize to the identity.",
+    "correspondence": {
+      "conclusion": "For every allowed ensemble with n ≥ 4 and every feasible finite adaptive strategy, its success value is at most the optimal pre-measurement success probability.",
+      "correspondence": "Fin n reindexes the authors’ symbol labels and Fin 2 represents the reply bit. Eq. (3) agrees with the supremum of the finite-dimensional pre-query value set. Expanding Eq. (12) gives adaptiveValue and taking the supremum of its values recovers the comparison of optimized probabilities.",
+      "definitions": "The ensemble and POVM notation on p. 2, the binary-query definitions and optimizations in Eqs. (2), (3) and (5), and the fixed-strategy value and maximum in Eqs. (12) and (13) determine the frozen definitions.",
+      "hypotheses": "The target uses a normalized real prior vector, complex two-by-two positive semidefinite trace-one states, and every feasible finite POVM with adaptive partitions and valid guesses. Pure and mixed states and zero priors are admitted.",
+      "reviewer": "site-review-9da4IYZy85Nch1BceElETKukTcw4-1KySAGsIj8uj5k",
+      "scope": "The entire ≥4 general-prior suggestion is formalized. A four-state strict advantage answers the paper’s corresponding existence question and negates that universal claim. The classification of advantaged ensembles and the perfect-discrimination bounds are separate questions.",
+      "source_statement": "The final sentence of the Discussion paragraph on p. 6 of arXiv:2608.01167v1 suggests no strict adaptive advantage for qubit ensembles containing at least four states. The same paragraph asks whether a four-state ensemble can have the strict advantage."
+    },
+    "dependencies": "The frozen target imports Mathlib and defines its ensemble, POVM and objective internally. The separate Solution.lean references the fixed TrureTuring result. Service elaboration and topic CI check the Lean admission and proof.",
+    "domains": "The ensemble and outcome counts are natural numbers, priors and objective values are real, and states and effects are two-by-two complex matrices. The finite partitions and the guesses are on the same symbol set.",
+    "nonvacuity": "For each n ≥ 4 the uniform prior, trace-one density matrices and deterministic feasible POVMs give actual model instances. The fixed four-state counterexample uses strictly positive priors and has an explicit feasible three-outcome adaptive strategy.",
+    "preparer": "site-publication-465d4ae0501c2d4521b38461ad27c0a0baa70a44",
+    "reviewer": "site-review-9da4IYZy85Nch1BceElETKukTcw4-1KySAGsIj8uj5k",
+    "source_sha256": "03f4c2da166578438a96af3f316f14a21af1504163b140e7f831b9114be552f0",
+    "target_digest": "3ae5a6df9a89975b494d714d83e52bedeb2ada03c958e6d48f48665b69fc3b73"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Hanwool Lee",
+      "Teiko Heinosaari"
+    ],
+    "locator": "Discussion (§ VI), printed and PDF p. 6, paragraph beginning “It would also be interesting to identify the general structure”. The authors suggest that $P_{\\mathrm{post}}^{\\mathrm{adap}}>P_{\\mathrm{pre}}$ may never occur for qubit ensembles with $n\\ge4$ and explicitly leave a proof open.",
+    "path": "README.md",
+    "prior_credit": "The paper proves strict disadvantage for two symmetric four-state families, motivating its open general-prior question. TrureTuring refutes the universal claim using four qubit states with priors (33, 33, 33, 1)/100. The certified adaptive strategy has value 99/100 and the pre-measurement optimum is bounded above by 483/500. Fixed declaration D5.S3.Quantum.Measurement.AdaptiveQueryQubitFourStateRefutation.result at 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+    "revision": "465d4ae0501c2d4521b38461ad27c0a0baa70a44",
+    "sha256": "03f4c2da166578438a96af3f316f14a21af1504163b140e7f831b9114be552f0"
+  },
+  "source_digest": "03f4c2da166578438a96af3f316f14a21af1504163b140e7f831b9114be552f0",
+  "sources": {
+    "README.md": {
+      "sha256": "03f4c2da166578438a96af3f316f14a21af1504163b140e7f831b9114be552f0"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators ComplexOrder\n\nabbrev AdaptiveQueryTarget.Q2 := Matrix (Fin 2) (Fin 2) ℂ\n\n/-- Nonnegative normalized priors and qubit density matrices. -/\ndef AdaptiveQueryTarget.IsEnsemble {n : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2) : Prop :=\n  (∀ x, 0 ≤ q x) ∧ ∑ x, q x = 1 ∧\n    ∀ x, (ρ x).PosSemidef ∧ trace (ρ x) = 1\n\n/-- A finite positive operator-valued measure. -/\ndef AdaptiveQueryTarget.IsPOVM {ι : Type} [Fintype ι] (M : ι → AdaptiveQueryTarget.Q2) : Prop :=\n  (∀ z, (M z).PosSemidef) ∧ ∑ z, M z = 1\n\ndef AdaptiveQueryTarget.cell {n : ℕ} (X : Finset (Fin n)) (ℓ : Fin 2) : Finset (Fin n) :=\n  if ℓ = 0 then X else Xᶜ\n\n/-- Each nonempty cell has its own normalized POVM; an empty cell contributes nothing. -/\ndef AdaptiveQueryTarget.IsPreStrategy {n : ℕ} (X : Finset (Fin n)) (M : Fin 2 → Fin n → AdaptiveQueryTarget.Q2) : Prop :=\n  ∀ ℓ, (∀ x ∈ AdaptiveQueryTarget.cell X ℓ, (M ℓ x).PosSemidef) ∧\n    ((AdaptiveQueryTarget.cell X ℓ).Nonempty → ∑ x ∈ AdaptiveQueryTarget.cell X ℓ, M ℓ x = 1)\n\n/-- The success value of a pre-measurement query, including its prior weights. -/\nnoncomputable def AdaptiveQueryTarget.preValue {n : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2)\n    (X : Finset (Fin n)) (M : Fin 2 → Fin n → AdaptiveQueryTarget.Q2) : ℝ :=\n  ∑ ℓ, ∑ x ∈ AdaptiveQueryTarget.cell X ℓ, q x * (trace (ρ x * M ℓ x)).re\n\n/-- The supremum over all binary partitions and their cell measurements. -/\nnoncomputable def AdaptiveQueryTarget.Ppre {n : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2) : ℝ :=\n  sSup {v | ∃ X M, AdaptiveQueryTarget.IsPreStrategy X M ∧ v = AdaptiveQueryTarget.preValue q ρ X M}\n\n/-- The query and the two guesses can depend on the observed POVM outcome. -/\ndef AdaptiveQueryTarget.IsAdaptiveStrategy {n m : ℕ} (M : Fin m → AdaptiveQueryTarget.Q2)\n    (P : Fin m → Finset (Fin n)) (f : Fin m → Fin 2 → Fin n) : Prop :=\n  AdaptiveQueryTarget.IsPOVM M ∧ ∀ z ℓ, f z ℓ ∈ AdaptiveQueryTarget.cell (P z) ℓ\n\n/-- The success value of an adaptive post-measurement query. -/\nnoncomputable def AdaptiveQueryTarget.adaptiveValue {n m : ℕ} (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2)\n    (M : Fin m → AdaptiveQueryTarget.Q2) (f : Fin m → Fin 2 → Fin n) : ℝ :=\n  ∑ z, ∑ ℓ, q (f z ℓ) * (trace (ρ (f z ℓ) * M z)).re\n\n/-- The proposed absence of adaptive advantage for every qubit ensemble of size at least four. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 4 ≤ n → ∀ (q : Fin n → ℝ) (ρ : Fin n → AdaptiveQueryTarget.Q2), AdaptiveQueryTarget.IsEnsemble q ρ →\n    ∀ (m : ℕ) (M : Fin m → AdaptiveQueryTarget.Q2) (P : Fin m → Finset (Fin n))\n      (f : Fin m → Fin 2 → Fin n), AdaptiveQueryTarget.IsAdaptiveStrategy M P f →\n        AdaptiveQueryTarget.adaptiveValue q ρ M f ≤ AdaptiveQueryTarget.Ppre q ρ\n",
+    "state": "preparing",
+    "target_digest": "3ae5a6df9a89975b494d714d83e52bedeb2ada03c958e6d48f48665b69fc3b73"
+  },
+  "target_id": "proposition"
+}

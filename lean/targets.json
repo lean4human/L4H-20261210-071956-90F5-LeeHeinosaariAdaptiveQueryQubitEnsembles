@@ -24,6 +24,30 @@
           "value": "此题确定对至少四个符号组成的量子比特态系综，根据测量结果选择二元查询能否带来严格的成功概率优势。"
         }
       },
+      "review": {
+        "boundary_cases": "The comparison includes n = 4 and allows zero priors and pure states. An empty pre-query cell contributes zero and needs no POVM, whereas either adaptive reply needs a valid guess at each outcome. An empty outcome set cannot normalize to the identity.",
+        "correspondence": {
+          "conclusion": "For every allowed ensemble with n ≥ 4 and every feasible finite adaptive strategy, its success value is at most the optimal pre-measurement success probability.",
+          "correspondence": "Fin n reindexes the authors’ symbol labels and Fin 2 represents the reply bit. Eq. (3) agrees with the supremum of the finite-dimensional pre-query value set. Expanding Eq. (12) gives adaptiveValue and taking the supremum of its values recovers the comparison of optimized probabilities.",
+          "definitions": "The ensemble and POVM notation on p. 2, the binary-query definitions and optimizations in Eqs. (2), (3) and (5), and the fixed-strategy value and maximum in Eqs. (12) and (13) determine the frozen definitions.",
+          "hypotheses": "The target uses a normalized real prior vector, complex two-by-two positive semidefinite trace-one states, and every feasible finite POVM with adaptive partitions and valid guesses. Pure and mixed states and zero priors are admitted.",
+          "reviewer": "site-review-9da4IYZy85Nch1BceElETKukTcw4-1KySAGsIj8uj5k",
+          "scope": "The entire ≥4 general-prior suggestion is formalized. A four-state strict advantage answers the paper’s corresponding existence question and negates that universal claim. The classification of advantaged ensembles and the perfect-discrimination bounds are separate questions.",
+          "source_statement": "The final sentence of the Discussion paragraph on p. 6 of arXiv:2608.01167v1 suggests no strict adaptive advantage for qubit ensembles containing at least four states. The same paragraph asks whether a four-state ensemble can have the strict advantage."
+        },
+        "dependencies": "The frozen target imports Mathlib and defines its ensemble, POVM and objective internally. The separate Solution.lean references the fixed TrureTuring result. Service elaboration and topic CI check the Lean admission and proof.",
+        "domains": "The ensemble and outcome counts are natural numbers, priors and objective values are real, and states and effects are two-by-two complex matrices. The finite partitions and the guesses are on the same symbol set.",
+        "evidence": {
+          "audit_sha256": "d596001e5eed905abbbd214a537bd28eb9ef5f291a6b409e2d3880340d229b73",
+          "owner_pull_request": 1,
+          "proposal_sha256": "237bf23940f4c4e7c3eeb8128883a828c4469b8dc4e83e14af57770eae4e557b"
+        },
+        "nonvacuity": "For each n ≥ 4 the uniform prior, trace-one density matrices and deterministic feasible POVMs give actual model instances. The fixed four-state counterexample uses strictly positive priors and has an explicit feasible three-outcome adaptive strategy.",
+        "preparer": "site-publication-465d4ae0501c2d4521b38461ad27c0a0baa70a44",
+        "reviewer": "site-review-9da4IYZy85Nch1BceElETKukTcw4-1KySAGsIj8uj5k",
+        "source_sha256": "03f4c2da166578438a96af3f316f14a21af1504163b140e7f831b9114be552f0",
+        "target_digest": "3ae5a6df9a89975b494d714d83e52bedeb2ada03c958e6d48f48665b69fc3b73"
+      },
       "source": {
         "authors": [
           "Hanwool Lee",
@@ -35,7 +59,7 @@
         "revision": "465d4ae0501c2d4521b38461ad27c0a0baa70a44",
         "sha256": "03f4c2da166578438a96af3f316f14a21af1504163b140e7f831b9114be552f0"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "3ae5a6df9a89975b494d714d83e52bedeb2ada03c958e6d48f48665b69fc3b73"
     }
   }

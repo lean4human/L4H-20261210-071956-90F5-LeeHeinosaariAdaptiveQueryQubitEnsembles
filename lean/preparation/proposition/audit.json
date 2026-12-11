@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Zero priors give zero weighted summands and are permitted. Both rank-one and mixed trace-one states are included. An index counts symbols, and the target adds no distinctness condition on the indexed matrices.",
+      "clause": "qubit-ensemble",
+      "conclusion": "IsEnsemble supplies the joint domain for the two success values in the comparison. The p. 6 suggestion extends across the general-prior qubit ensembles just defined.",
+      "definitions": "The map from the paper’s symbols 1 through n to Fin n reindexes by subtracting one. Q2 is the space of two-by-two complex matrices and the priors are real-valued.",
+      "dependencies": "The frozen type uses Mathlib complex matrices, matrix trace, positive semidefiniteness and finite sums. The definitions of the success values consume the same indexed q and ρ.",
+      "hypotheses": "For every symbol the prior is nonnegative and the state is positive semidefinite with trace one. The sum over all priors equals one, as required for the probabilities in Eq. (1).",
+      "nonvacuity": "A uniform probability vector and, for each label, the identity matrix divided by two meet the ensemble predicate for every n ≥ 4. The fixed disproof also supplies four distinct states with strictly positive priors.",
+      "quantifiers": "The opening of p. 2 and the Discussion on p. 6 use an ensemble indexed by n symbols. The target ranges over every natural n with 4 ≤ n and then over each pair of indexed families.",
+      "scope_and_credit": "Lee and Heinosaari supply the discrimination model. Their two symmetric four-state examples motivate the general question, whose ensemble domain is expressed by IsEnsemble.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For an empty cell the corresponding sum contributes zero and has no normalization premise. A trivial partition gives no information. Splitting off one label permits an identity effect for that singleton. Add the original effect of the removed label to any remaining effect to keep the other cell normalized. Positivity and the Born rule ensure that this change cannot lower success.",
+      "clause": "pre-measurement-strategies",
+      "conclusion": "These conditions permit the measurement to depend on the reply and determine exactly which pre-query measurements contribute to the optimization.",
+      "definitions": "Eq. (2) partitions the symbol set into two disjoint exhaustive cells. In Lean cell X 0 is X and cell X 1 is its complement. Effects are indexed by the answer followed by the symbol.",
+      "dependencies": "Cell membership is used in both IsPreStrategy and preValue. Effects indexed off a cell are unrestricted there and never enter the success expression.",
+      "hypotheses": "Eq. (3) uses a POVM on each subensemble after the reply is known. IsPreStrategy requires positive semidefinite effects in each cell and identity normalization when the cell is nonempty.",
+      "nonvacuity": "Every nonempty cell admits a valid choice with the identity effect at a selected symbol and zero at the other symbols. A partition into two nonempty cells is available for every n ≥ 4.",
+      "quantifiers": "The feasible set ranges over every subset X of Fin n and every pair of effect families. The validity predicate then checks each reply and each symbol belonging to its cell.",
+      "scope_and_credit": "The authors’ one-bit partition and conditional subensemble discrimination are given in Eqs. (2)–(3) on p. 2. The empty-cell convention makes the trivial query explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty summand is zero and the identity matrix provides the deterministic effect on a singleton. Label-swapping preserves both the observable probability and the set over which the optimum is taken.",
+      "clause": "pre-measurement-value",
+      "conclusion": "The paper’s maximum and the frozen real supremum have the same value. There are finitely many partitions and each nonempty cell’s normalized POVMs form a compact set with a continuous success expression.",
+      "definitions": "The two sums are precisely the two weighted trace sums from Eq. (3). For positive semidefinite ρ and A, cyclicity identifies their product trace with the trace of the positive semidefinite matrix ρ^(1/2) A ρ^(1/2), so taking the real part preserves it.",
+      "dependencies": "Ppre is built directly from IsPreStrategy, preValue and the real supremum. These are part of the frozen Mathlib-only target, with the fixed proof separately bounding its full pre-query supremum.",
+      "hypotheses": "PreValue applies to the original normalized ensemble and Ppre restricts its set of values to IsPreStrategy. Priors remain the original q_x for each label, since they include the probability of reaching that cell.",
+      "nonvacuity": "The feasible set of pre-query values is nonempty by the deterministic POVM in each nonempty cell. Each weighted term is nonnegative and bounded by its prior since its effect lies between zero and the identity.",
+      "quantifiers": "The inner sum runs over the symbols in a single cell and the outer sum runs over both reply values. The outer supremum ranges over all valid partitions and cell POVMs.",
+      "scope_and_credit": "This baseline is Lee and Heinosaari’s Eq. (3) on p. 2. The proposed upper bound on adaptive success depends on the optimized baseline over all binary partitions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty adaptive cell has no valid guess, so both adaptive cells are nonempty. At zero-probability outcomes guesses may be chosen arbitrarily within their cells. With m = 0 the sum of effects cannot equal the two-by-two identity matrix.",
+      "clause": "adaptive-strategies",
+      "conclusion": "Each admissible strategy measures first, chooses a potentially different query at each outcome and uses the reply to choose a valid symbol. This instantiates the adaptive order in Eqs. (5) and (12).",
+      "definitions": "An outcome z indexes a POVM effect M z and a binary partition whose first cell is P z. The guess f z ℓ belongs to the cell for truthful reply ℓ. The paper writes the same arguments as f(ℓ,z).",
+      "dependencies": "IsAdaptiveStrategy combines the frozen IsPOVM definition and cell membership. Even if the protocol is initially described with a randomized downstream choice, a deterministic maximizing choice on each outcome attains at least its average success.",
+      "hypotheses": "The opening of p. 2 defines a POVM by positivity and identity normalization and Eq. (5) makes the partition outcome-dependent. Lean joins this POVM predicate with the two membership conditions per outcome.",
+      "nonvacuity": "For n ≥ 4 a one-outcome identity POVM and two distinct guesses can be used with a partition separating the guesses. The fixed four-state disproof also uses a feasible three-outcome POVM.",
+      "quantifiers": "The target ranges over each finite outcome count m and each M, P and f of its declared type. After fixing a strategy, the validity check applies to every measurement outcome z and both replies.",
+      "scope_and_credit": "Lee and Heinosaari’s Eq. (4) describes the fixed post-measurement query. Their Eqs. (5) and (12) give the outcome-dependent strategy treated by this target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero priors or zero effects produce zero terms. The two guesses for a fixed outcome are distinct by disjoint cell membership, so no success term for one symbol is counted twice at that outcome.",
+      "clause": "adaptive-success-value",
+      "conclusion": "The expression is the success value for a fixed strategy. Eq. (13) then maximizes these values over the adaptive POVM, partition family and guess map.",
+      "definitions": "Expanding the trace of the sum of the two weighted states in Eq. (12) gives exactly the frozen sum of weighted traces. The real part represents the same real measurement probability.",
+      "dependencies": "The objective uses only q, ρ, M and f. The partition family affects feasibility through the membership condition and requires no extra multiplicative factor in the objective.",
+      "hypotheses": "The same normalized q and trace-one positive semidefinite ρ enter both strategies. A valid adaptive strategy links its guess to its partition in IsAdaptiveStrategy and uses positive semidefinite effects indexed by the outcomes.",
+      "nonvacuity": "The fixed witness evaluates adaptiveValue to 99/100. More generally, effects sum to the identity, so the total success probability is at most one even when some states are repeated or have zero prior.",
+      "quantifiers": "The outer sum ranges over every POVM outcome and the inner sum over both reply bits. For each outcome and reply only the symbol selected by the associated guess contributes.",
+      "scope_and_credit": "The notation V_adap labels the fixed-strategy value of Lee and Heinosaari’s Eq. (12). Their optimized quantity P_post^adap in Eq. (13) ranges over all feasible strategies.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 4, the preceding existential question in the Discussion has a positive answer exactly when the n = 4 universal restriction fails. The universal target itself includes larger n and regards equality as absence of a strict advantage.",
+      "clause": "universal-comparison",
+      "conclusion": "The frozen proposition has the author’s no-advantage direction, adaptiveValue ≤ Ppre. Its negation is the existence of a strict advantage at some n ≥ 4, witnessed upstream at n = 4.",
+      "definitions": "Ppre is the optimized pre-query probability and adaptiveValue is the individual adaptive success probability. A common upper bound for all adaptive strategy values is an upper bound for their supremum, including the maximum in Eq. (13).",
+      "dependencies": "The frozen proposition depends on the definitions in this target. The proposed proof imports the pinned upstream result for the negation, with target elaboration and proof verification handled by the service and topic CI.",
+      "hypotheses": "The hypotheses are only the ensemble and strategy feasibility conditions together with n ≥ 4. The paper’s discussion of symmetric examples supplies motivation and imposes no symmetry or uniform-prior hypothesis on the stated suggestion.",
+      "nonvacuity": "The domains admit feasible ensembles and both kinds of strategies. The pinned proof gives a valid n = 4 instance with strategy value 99/100 and Ppre at most 483/500, hence the comparison fails there.",
+      "quantifiers": "First quantify every n ≥ 4, q and ρ satisfying IsEnsemble, then every m, M, P and f satisfying IsAdaptiveStrategy. These are universal quantifiers over the domain of the Discussion suggestion.",
+      "scope_and_credit": "Lee and Heinosaari’s Discussion on p. 6 poses the four-state existence question and suggests the ≥4 universal comparison. TrureTuring separately supplies the disproof at the registered fixed revision.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "237bf23940f4c4e7c3eeb8128883a828c4469b8dc4e83e14af57770eae4e557b",
+  "repository": "lean4human/L4H-20261210-071956-90F5-LeeHeinosaariAdaptiveQueryQubitEnsembles",
+  "reviewer_operation": "site-review-9da4IYZy85Nch1BceElETKukTcw4-1KySAGsIj8uj5k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The six anchored clauses cover the ensemble, the feasible pre-measurement strategies, their optimized value, the feasible adaptive strategies, their individual success value and the universally quantified comparison. Together the frozen statement and assumptions encode the Discussion’s general-prior suggestion using the models from pp. 2–3. The earlier four-state existence question is the negation of the n = 4 restriction and is answered by the fixed four-state witness. The registration preserves the authors’ open question and credits the later TrureTuring disproof separately.",
+  "source_digest": "03f4c2da166578438a96af3f316f14a21af1504163b140e7f831b9114be552f0",
+  "target_id": "proposition"
+}
